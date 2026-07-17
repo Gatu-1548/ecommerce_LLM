@@ -1,0 +1,63 @@
+
+ws     ::= [ \t\n\r]*
+char   ::= [^"\\] | "\\" ["\\/bfnrtu]
+string ::= "\"" char* "\""
+digit  ::= [0-9]
+number ::= "-"? digit+ ("." digit+)?
+id     ::= [1-9] digit*
+estado ::= "\"pendiente\"" | "\"completada\"" | "\"cancelada\""
+tipo   ::= "\"entrada\"" | "\"salida\""
+
+detalle  ::= "{" ws "\"id_producto\":" ws number ws "," ws "\"cantidad\":" ws number ws "," ws "\"precio\":" ws number ws "," ws "\"subtotal\":" ws number ws "}"
+detalles ::= "[" ws detalle (ws "," ws detalle)* ws "]"
+
+params-tenant ::= "{" ws "\"id_tenant\":" ws number ws "}"
+
+root ::= (
+  multi-action |
+  cliente-post | cliente-get | cliente-put | cliente-delete |
+  productos-post | productos-get | productos-put | productos-delete |
+  venta-post | venta-get | venta-patch |
+  compra-post | compra-get |
+  inventario-post | inventario-get |
+  tenant-post | tenant-get |
+  error-response
+) ws
+
+multi-action ::= "[" ws accion-item (ws "," ws accion-item)* ws "]"
+
+accion-item ::= (
+  cliente-post | cliente-get | cliente-put | cliente-delete |
+  productos-post | productos-get | productos-put | productos-delete |
+  venta-post | venta-get | venta-patch |
+  compra-post | compra-get |
+  inventario-post | inventario-get |
+  tenant-post | tenant-get
+)
+
+cliente-post         ::= "{" ws "\"accion\":" ws "\"POST\","   ws "\"endpoint\":" ws "\"/clientes\","        ws "\"body\":" ws "{" ws "\"id_tenant\":" ws number ws "," ws "\"nombre\":" ws string ws "," ws "\"apellido\":" ws string (ws "," ws "\"telefono\":" ws string)? (ws "," ws "\"email\":" ws string)? (ws "," ws "\"direccion\":" ws string)? ws "}" ws "}"
+cliente-get          ::= "{" ws "\"accion\":" ws "\"GET\","    ws "\"endpoint\":" ws "\"/clientes\","        ws "\"params\":" ws params-tenant ws "}"
+cliente-put          ::= "{" ws "\"accion\":" ws "\"PUT\","    ws "\"endpoint\":" ws "\"/clientes/" id "\"," ws "\"params\":" ws params-tenant ws "," ws "\"body\":" ws "{" ws cliente-campo (ws "," ws cliente-campo)* ws "}" ws "}"
+cliente-delete       ::= "{" ws "\"accion\":" ws "\"DELETE\"," ws "\"endpoint\":" ws "\"/clientes/" id "\"," ws "\"params\":" ws params-tenant ws "}"
+cliente-campo        ::= "\"telefono\":" ws string | "\"email\":" ws string | "\"direccion\":" ws string
+
+productos-post        ::= "{" ws "\"accion\":" ws "\"POST\","   ws "\"endpoint\":" ws "\"/productos\","    ws "\"body\":" ws "{" ws "\"id_tenant\":" ws number ws "," ws "\"nombre\":" ws string ws "," ws "\"precio_compra\":" ws number ws "," ws "\"precio_venta\":" ws number ws "," ws "\"stock\":" ws number ws "}" ws "}"
+productos-get         ::= "{" ws "\"accion\":" ws "\"GET\","    ws "\"endpoint\":" ws "\"/productos\","    ws "\"params\":" ws params-tenant ws "}"
+productos-put         ::= "{" ws "\"accion\":" ws "\"PUT\","    ws "\"endpoint\":" ws "\"/productos/" id "\"," ws "\"params\":" ws params-tenant ws "," ws "\"body\":" ws "{" ws productos-campo (ws "," ws productos-campo)* ws "}" ws "}"
+productos-delete      ::= "{" ws "\"accion\":" ws "\"DELETE\"," ws "\"endpoint\":" ws "\"/productos/" id "\"," ws "\"params\":" ws params-tenant ws "}"
+productos-campo       ::= "\"nombre\":" ws string | "\"precio_compra\":" ws number | "\"precio_venta\":" ws number | "\"stock\":" ws number
+
+venta-post           ::= "{" ws "\"accion\":" ws "\"POST\","  ws "\"endpoint\":" ws "\"/ventas\","           ws "\"body\":" ws "{" ws "\"id_tenant\":" ws number ws "," ws "\"id_cliente\":" ws number ws "," ws "\"estado\":" ws estado ws "," ws "\"detalles\":" ws detalles ws "}" ws "}"
+venta-get            ::= "{" ws "\"accion\":" ws "\"GET\","   ws "\"endpoint\":" ws "\"/ventas\""            ws "}"
+venta-patch          ::= "{" ws "\"accion\":" ws "\"PATCH\"," ws "\"endpoint\":" ws "\"/ventas/" id "/estado\"," ws "\"body\":" ws "{" ws "\"estado\":" ws estado ws "}" ws "}"
+
+compra-post          ::= "{" ws "\"accion\":" ws "\"POST\"," ws "\"endpoint\":" ws "\"/compras\","           ws "\"body\":" ws "{" ws "\"id_tenant\":" ws number ws "," ws "\"proveedor\":" ws string ws "," ws "\"estado\":" ws estado ws "," ws "\"detalles\":" ws detalles ws "}" ws "}"
+compra-get           ::= "{" ws "\"accion\":" ws "\"GET\","  ws "\"endpoint\":" ws "\"/compras\","           ws "\"params\":" ws params-tenant ws "}"
+
+inventario-post      ::= "{" ws "\"accion\":" ws "\"POST\"," ws "\"endpoint\":" ws "\"/inventario\","        ws "\"body\":" ws "{" ws "\"id_tenant\":" ws number ws "," ws "\"id_producto\":" ws number ws "," ws "\"tipo\":" ws tipo ws "," ws "\"cantidad\":" ws number ws "," ws "\"referencia\":" ws string ws "}" ws "}"
+inventario-get       ::= "{" ws "\"accion\":" ws "\"GET\","  ws "\"endpoint\":" ws "\"/inventario\","        ws "\"params\":" ws params-tenant ws "}"
+
+tenant-post          ::= "{" ws "\"accion\":" ws "\"POST\"," ws "\"endpoint\":" ws "\"/tenants\","           ws "\"body\":" ws "{" ws "\"nombre_empresa\":" ws string (ws "," ws "\"direccion\":" ws string)? (ws "," ws "\"telefono\":" ws string)? (ws "," ws "\"email\":" ws string)? ws "}" ws "}"
+tenant-get           ::= "{" ws "\"accion\":" ws "\"GET\"," ws "\"endpoint\":" ws "\"/tenants\"" ws "}"
+
+error-response       ::= "{" ws "\"error\":" ws "true" ws "," ws "\"mensaje\":" ws string ws "}"

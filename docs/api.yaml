@@ -1,0 +1,494 @@
+openapi: 3.0.3
+info:
+  title: Agente de Ventas API
+  description: Backend AWS API Gateway para el agente de ventas multi-tenant.
+  version: 1.0.0
+
+servers:
+  - url: https://e10nbnzp20.execute-api.us-east-1.amazonaws.com/dev
+    description: Producción (AWS)
+
+tags:
+  - name: Clientes
+  - name: Productos
+  - name: Ventas
+  - name: Compras
+  - name: Inventario
+  - name: Tenants
+
+paths:
+
+  # ── Clientes ──────────────────────────────────────────────────────────────
+
+  /clientes:
+    get:
+      tags: [Clientes]
+      summary: Listar clientes
+      operationId: listar_clientes
+      parameters:
+        - $ref: '#/components/parameters/id_tenant'
+      responses:
+        '200':
+          description: Lista de clientes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListResponse'
+
+    post:
+      tags: [Clientes]
+      summary: Crear cliente
+      operationId: crear_cliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_tenant, nombre, apellido]
+              properties:
+                id_tenant:
+                  type: integer
+                  example: 1
+                nombre:
+                  type: string
+                  example: Maria
+                apellido:
+                  type: string
+                  example: Garcia
+                telefono:
+                  type: string
+                  example: "70012345"
+      responses:
+        '201':
+          description: Cliente creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedResponse'
+              example:
+                data:
+                  id_cliente: 7
+
+  /clientes/{id}:
+    put:
+      tags: [Clientes]
+      summary: Actualizar cliente
+      operationId: actualizar_cliente
+      parameters:
+        - $ref: '#/components/parameters/id_path'
+        - $ref: '#/components/parameters/id_tenant'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_tenant]
+              properties:
+                id_tenant:
+                  type: integer
+                nombre:
+                  type: string
+                apellido:
+                  type: string
+                telefono:
+                  type: string
+                email:
+                  type: string
+                direccion:
+                  type: string
+      responses:
+        '200':
+          description: Cliente actualizado
+
+    delete:
+      tags: [Clientes]
+      summary: Eliminar cliente
+      operationId: eliminar_cliente
+      parameters:
+        - $ref: '#/components/parameters/id_path'
+        - $ref: '#/components/parameters/id_tenant'
+      responses:
+        '200':
+          description: Cliente eliminado
+
+  # ── Productos ─────────────────────────────────────────────────────────────
+
+  /productos:
+    get:
+      tags: [Productos]
+      summary: Listar productos
+      operationId: listar_productos
+      parameters:
+        - $ref: '#/components/parameters/id_tenant'
+      responses:
+        '200':
+          description: Lista de productos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListResponse'
+
+    post:
+      tags: [Productos]
+      summary: Crear producto
+      operationId: crear_producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_tenant, nombre, precio_compra, precio_venta]
+              properties:
+                id_tenant:
+                  type: integer
+                  example: 1
+                nombre:
+                  type: string
+                  example: Mouse
+                precio_compra:
+                  type: number
+                  format: double
+                  example: 50.0
+                precio_venta:
+                  type: number
+                  format: double
+                  example: 100.0
+                stock:
+                  type: integer
+                  example: 10
+      responses:
+        '201':
+          description: Producto creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedResponse'
+              example:
+                data:
+                  id_producto: 3
+
+  /productos/{id}:
+    put:
+      tags: [Productos]
+      summary: Actualizar producto
+      operationId: actualizar_producto
+      parameters:
+        - $ref: '#/components/parameters/id_path'
+        - $ref: '#/components/parameters/id_tenant'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_tenant]
+              properties:
+                id_tenant:
+                  type: integer
+                nombre:
+                  type: string
+                precio_compra:
+                  type: number
+                  format: double
+                precio_venta:
+                  type: number
+                  format: double
+                stock:
+                  type: integer
+      responses:
+        '200':
+          description: Producto actualizado
+
+    delete:
+      tags: [Productos]
+      summary: Eliminar producto
+      operationId: eliminar_producto
+      parameters:
+        - $ref: '#/components/parameters/id_path'
+        - $ref: '#/components/parameters/id_tenant'
+      responses:
+        '200':
+          description: Producto eliminado
+
+  # ── Ventas ────────────────────────────────────────────────────────────────
+
+  /ventas:
+    get:
+      tags: [Ventas]
+      summary: Listar ventas
+      operationId: listar_ventas
+      parameters:
+        - $ref: '#/components/parameters/id_tenant'
+      responses:
+        '200':
+          description: Lista de ventas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListResponse'
+
+    post:
+      tags: [Ventas]
+      summary: Crear venta
+      operationId: crear_venta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_tenant, id_cliente, estado, detalles]
+              properties:
+                id_tenant:
+                  type: integer
+                  example: 1
+                id_cliente:
+                  type: integer
+                  example: 7
+                estado:
+                  type: string
+                  enum: [pendiente, completada, cancelada]
+                  default: pendiente
+                detalles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/DetalleItem'
+      responses:
+        '201':
+          description: Venta creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedResponse'
+              example:
+                data:
+                  id_venta: 12
+
+  /ventas/{id}/estado:
+    patch:
+      tags: [Ventas]
+      summary: Actualizar estado de venta
+      operationId: actualizar_estado_venta
+      parameters:
+        - $ref: '#/components/parameters/id_path'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado:
+                  type: string
+                  enum: [pendiente, completada, cancelada]
+      responses:
+        '200':
+          description: Estado actualizado
+
+  # ── Compras ───────────────────────────────────────────────────────────────
+
+  /compras:
+    get:
+      tags: [Compras]
+      summary: Listar compras
+      operationId: listar_compras
+      parameters:
+        - $ref: '#/components/parameters/id_tenant'
+      responses:
+        '200':
+          description: Lista de compras
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListResponse'
+
+    post:
+      tags: [Compras]
+      summary: Crear compra a proveedor
+      operationId: crear_compra
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_tenant, proveedor, estado, detalles]
+              properties:
+                id_tenant:
+                  type: integer
+                  example: 1
+                proveedor:
+                  type: string
+                  example: DistribuidorBolivia
+                estado:
+                  type: string
+                  enum: [pendiente, completada, cancelada]
+                  default: pendiente
+                detalles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/DetalleItem'
+      responses:
+        '201':
+          description: Compra creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedResponse'
+              example:
+                data:
+                  id_compra: 5
+
+  # ── Inventario ────────────────────────────────────────────────────────────
+
+  /inventario:
+    get:
+      tags: [Inventario]
+      summary: Consultar inventario
+      operationId: listar_inventario
+      parameters:
+        - $ref: '#/components/parameters/id_tenant'
+      responses:
+        '200':
+          description: Estado del inventario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListResponse'
+
+    post:
+      tags: [Inventario]
+      summary: Registrar movimiento de inventario
+      operationId: registrar_inventario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_tenant, id_producto, tipo, cantidad]
+              properties:
+                id_tenant:
+                  type: integer
+                  example: 1
+                id_producto:
+                  type: integer
+                  example: 3
+                tipo:
+                  type: string
+                  enum: [entrada, salida]
+                cantidad:
+                  type: integer
+                  example: 20
+                referencia:
+                  type: string
+                  example: "compra-5"
+      responses:
+        '201':
+          description: Movimiento registrado
+
+  # ── Tenants ───────────────────────────────────────────────────────────────
+
+  /tenants:
+    get:
+      tags: [Tenants]
+      summary: Listar empresas
+      operationId: listar_tenants
+      responses:
+        '200':
+          description: Lista de empresas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListResponse'
+
+    post:
+      tags: [Tenants]
+      summary: Crear empresa
+      operationId: crear_tenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre_empresa]
+              properties:
+                nombre_empresa:
+                  type: string
+                  example: TechStore
+                email:
+                  type: string
+                  example: contacto@techstore.com
+                telefono:
+                  type: string
+                  example: "77012345"
+      responses:
+        '201':
+          description: Empresa creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedResponse'
+              example:
+                data:
+                  id_tenant: 2
+
+components:
+
+  parameters:
+    id_path:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+    id_tenant:
+      name: id_tenant
+      in: query
+      required: false
+      schema:
+        type: integer
+        default: 1
+      description: ID de la empresa (tenant). Por defecto 1.
+
+  schemas:
+    DetalleItem:
+      type: object
+      required: [id_producto, cantidad, precio]
+      properties:
+        id_producto:
+          type: integer
+          example: 3
+        cantidad:
+          type: integer
+          example: 2
+        precio:
+          type: number
+          format: double
+          example: 100.0
+        subtotal:
+          type: number
+          format: double
+          description: Si no se envía, el backend lo calcula como cantidad * precio
+          example: 200.0
+
+    ListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+
+    CreatedResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          description: Contiene el ID del recurso creado (id_cliente, id_producto, etc.)
